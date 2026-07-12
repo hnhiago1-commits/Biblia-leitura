@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cânone — Leitura Bíblica</title>
+<meta name="description" content="Acompanhe sua leitura bíblica com progresso, diário espiritual e pedidos de oração.">
+<meta name="theme-color" content="#12172B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dark">
+
+<div class="app-shell">
+
+  <!-- ===== Sidebar (desktop) / Bottom nav (mobile) ===== -->
+  <nav class="nav" aria-label="Navegação principal">
+    <div class="nav-brand">
+      <span class="nav-brand-mark">℣</span>
+      <span class="nav-brand-text">Cânone</span>
+    </div>
+    <ul class="nav-list">
+      <li><button class="nav-item is-active" data-view="dashboard"><span class="nav-icon">◆</span><span>Início</span></button></li>
+      <li><button class="nav-item" data-view="plano"><span class="nav-icon">✎</span><span>Plano</span></button></li>
+      <li><button class="nav-item" data-view="calendario"><span class="nav-icon">▦</span><span>Calendário</span></button></li>
+      <li><button class="nav-item" data-view="diario"><span class="nav-icon">✒</span><span>Diário</span></button></li>
+      <li><button class="nav-item" data-view="oracoes"><span class="nav-icon">✝</span><span>Orações</span></button></li>
+      <li><button class="nav-item" data-view="favoritos"><span class="nav-icon">✦</span><span>Favoritos</span></button></li>
+    </ul>
+    <div class="nav-foot">
+      <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema claro/escuro">
+        <span class="theme-toggle-dot"></span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- top bar shared across views -->
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="viewTitle">Início</h1>
+        <p id="viewSubtitle">Seu progresso na Palavra, dia após dia.</p>
+      </div>
+      <div class="topbar-search">
+        <input type="search" id="searchInput" placeholder="Buscar capítulo, livro ou nota…" autocomplete="off">
+        <div class="search-results" id="searchResults" hidden></div>
+      </div>
+    </header>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="view is-active" id="view-dashboard" data-view-panel="dashboard">
+      <div class="dash-grid">
+
+        <div class="card card-hero">
+          <div class="seal" id="progressSeal">
+            <svg viewBox="0 0 200 200" class="seal-ring" aria-hidden="true">
+              <circle cx="100" cy="100" r="88" class="seal-track"></circle>
+              <circle cx="100" cy="100" r="88" class="seal-fill" id="sealFillCircle"></circle>
+            </svg>
+            <div class="seal-center">
+              <span class="seal-letter" id="sealLetter">C</span>
+              <span class="seal-pct" id="sealPct">0%</span>
+            </div>
+          </div>
+          <div class="hero-info">
+            <p class="hero-eyebrow">Progresso geral</p>
+            <p class="hero-figure"><span id="chaptersRead">0</span> de <span id="chaptersTotal">167</span> capítulos</p>
+            <p class="hero-sub" id="currentBookLabel">Comece por João</p>
+          </div>
+        </div>
+
+        <div class="card card-stat">
+          <p class="stat-label">Sequência</p>
+          <p class="stat-value"><span id="streakCount">0</span> <span class="stat-unit">dias</span></p>
+          <p class="stat-flame" id="streakFlame">🕯️</p>
+        </div>
+
+        <div class="card card-stat">
+          <p class="stat-label">Esta semana</p>
+          <p class="stat-value"><span id="weekCount">0</span> <span class="stat-unit">capítulos</span></p>
+          <div class="week-bars" id="weekBars"></div>
+        </div>
+
+        <div class="card card-stat">
+          <p class="stat-label">Dias de leitura</p>
+          <p class="stat-value"><span id="daysActive">0</span> <span class="stat-unit">registrados</span></p>
+          <p class="stat-note" id="avgPerDay">média de 0 cap./dia</p>
+        </div>
+
+        <div class="card card-books" id="dashBooks">
+          <div class="card-books-head">
+            <p class="stat-label">Progresso por livro</p>
+          </div>
+          <div class="books-list" id="booksProgressList"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= PLANO DE LEITURA ================= -->
+    <section class="view" id="view-plano" data-view-panel="plano">
+      <div class="plano-layout">
+        <div class="plano-books" id="planoBookTabs"></div>
+        <div class="plano-detail" id="planoDetail"></div>
+      </div>
+    </section>
+
+    <!-- ================= CALENDÁRIO ================= -->
+    <section class="view" id="view-calendario" data-view-panel="calendario">
+      <div class="card cal-card">
+        <div class="cal-head">
+          <button class="cal-nav" id="calPrev" aria-label="Mês anterior">‹</button>
+          <p class="cal-month" id="calMonthLabel">—</p>
+          <button class="cal-nav" id="calNext" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span class="cal-legend-item"><i class="dot dot-0"></i>sem leitura</span>
+          <span class="cal-legend-item"><i class="dot dot-1"></i>1–2 cap.</span>
+          <span class="cal-legend-item"><i class="dot dot-2"></i>3–5 cap.</span>
+          <span class="cal-legend-item"><i class="dot dot-3"></i>6+ cap.</span>
+        </div>
+      </div>
+      <div class="card cal-day-detail" id="calDayDetail">
+        <p class="empty-hint">Toque em um dia para ver o que foi lido.</p>
+      </div>
+    </section>
+
+    <!-- ================= DIÁRIO ESPIRITUAL ================= -->
+    <section class="view" id="view-diario" data-view-panel="diario">
+      <div class="journal-layout">
+        <form class="card journal-form" id="journalForm">
+          <p class="stat-label">Nova anotação no diário</p>
+          <input type="text" id="journalTitle" placeholder="Título (opcional)">
+          <textarea id="journalText" placeholder="O que Deus tem falado com você hoje?" rows="5" required></textarea>
+          <button type="submit" class="btn-primary">Salvar no diário</button>
+        </form>
+        <div class="journal-entries" id="journalEntries"></div>
+      </div>
+    </section>
+
+    <!-- ================= PEDIDOS DE ORAÇÃO ================= -->
+    <section class="view" id="view-oracoes" data-view-panel="oracoes">
+      <div class="prayer-layout">
+        <form class="card prayer-form" id="prayerForm">
+          <p class="stat-label">Novo pedido de oração</p>
+          <input type="text" id="prayerText" placeholder="Por quem ou pelo que você está orando?" required>
+          <button type="submit" class="btn-primary">Adicionar pedido</button>
+        </form>
+        <div class="prayer-columns">
+          <div>
+            <p class="stat-label">Em oração</p>
+            <div class="prayer-list" id="prayerActiveList"></div>
+          </div>
+          <div>
+            <p class="stat-label">Respondidos</p>
+            <div class="prayer-list" id="prayerAnsweredList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAVORITOS ================= -->
+    <section class="view" id="view-favoritos" data-view-panel="favoritos">
+      <form class="card favorite-form" id="favoriteForm">
+        <p class="stat-label">Novo versículo favorito</p>
+        <div class="favorite-form-row">
+          <select id="favoriteBook"></select>
+          <input type="number" id="favoriteChapter" placeholder="Cap." min="1">
+          <input type="text" id="favoriteVerse" placeholder="Versículo (ex: 16)">
+        </div>
+        <textarea id="favoriteText" placeholder="Escreva o versículo…" rows="3" required></textarea>
+        <button type="submit" class="btn-primary">Salvar favorito</button>
+      </form>
+      <div class="favorites-grid" id="favoritesGrid"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- chapter note modal -->
+<div class="modal" id="noteModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <p id="noteModalTitle">Anotação</p>
+      <button class="modal-close" id="noteModalClose" aria-label="Fechar">✕</button>
+    </div>
+    <button class="btn-toggle-read" id="noteModalToggleRead">Marcar como lido</button>
+    <textarea id="noteModalText" rows="8" placeholder="Suas anotações sobre este capítulo…"></textarea>
+    <button class="btn-primary" id="noteModalSave">Salvar anotação</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
